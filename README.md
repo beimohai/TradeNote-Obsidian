@@ -154,7 +154,7 @@ pnpm package
 
 如果你喜欢我的插件，你可以在这里对我表达支持，谢谢！
 
-![微信与支付宝收款码](src/assets/community/support.png)
+[![微信支付、支付宝和 USDT（Aptos）收款码](src/assets/community/support.png)](src/assets/community/support.png)
 
 交流群：QQ 群 **588526922**。
 
