@@ -101,3 +101,4 @@
 .tradenote-analysis-output { min-height: 340px; margin-top: 12px; }
 
 .tradenote-calendar-source { display: block; }
+.tradenote-settings .setting-item-heading:not(:first-child), .tradenote-settings-group + .tradenote-settings-group { margin-top: 1.5rem; }

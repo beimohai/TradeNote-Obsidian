@@ -91,17 +91,17 @@ class StockReviewSettingTab extends PluginSettingTab {
   private modelSource = "";
   constructor(app: App, private readonly plugin: StockReviewPlugin) { super(app, plugin); }
 
-  getSettingDefinitions(): ReviewSettingDefinition[] {
+  private settingRows(): ReviewSettingDefinition[] {
     return [
       { name: "年度休市日历", desc: `每年12月第四个星期一起每日检查，获取次年完整安排后停止。内置2024—2026年，周末固定休市。已补充：${Object.keys(this.plugin.settings.calendarYears).join("、") || "无"}`,
         render: setting => { setting.addButton(button => button.setButtonText("补充年度").onClick(() => new MarketCalendarModal(this.app, this.plugin).open())); } },
-      this.folderDefinition("复盘根文件夹", "日报和附件的共同根目录。", "rootFolder"),
+      this.folderDefinition("复盘根文件夹", "", "rootFolder"),
       this.folderDefinition("日报文件夹", "相对于复盘根文件夹。", "dailyFolder"),
       this.folderDefinition("附件文件夹", "粘贴到日复盘的图片会按日期保存到这里。", "attachmentFolder"),
-      { name: "删除前二次确认", desc: "删除复盘及其附件前显示确认对话框。", render: setting => {
+      { name: "删除前二次确认", desc: "", render: setting => {
         setting.addToggle(toggle => toggle.setValue(this.plugin.settings.confirmDelete).onChange(async value => { this.plugin.settings.confirmDelete = value; await this.plugin.saveSettings(); }));
       } },
-      { name: "记录摘要只展示一行", desc: "关闭后，摘要正文可在自身列内换行，不会占用板块标题列。", render: setting => {
+      { name: "记录摘要只展示一行", desc: "", render: setting => {
         setting.addToggle(toggle => toggle.setValue(this.plugin.settings.summaryOneLine).onChange(async value => { this.plugin.settings.summaryOneLine = value; await this.plugin.saveSettings(); }));
       } },
 
@@ -115,14 +115,40 @@ class StockReviewSettingTab extends PluginSettingTab {
     ];
   }
 
-  // Obsidian 1.7.2—1.12 use this fallback; 1.13+ renders and indexes definitions.
+  private sections(): Array<{ heading: string; rows: ReviewSettingDefinition[] }> {
+    const rows = this.settingRows();
+    const repo = "https://github.com/beimohai/TradeNote-Obsidian";
+    const link = (name: string, text: string, url: string): ReviewSettingDefinition => ({
+      name, desc: "", render: setting => {
+        setting.addButton(button => button.setButtonText(text).onClick(() => { window.open(url, "_blank", "noopener,noreferrer"); }));
+      },
+    });
+    return [
+      { heading: "复盘记录", rows: rows.slice(1, 6) },
+      { heading: "交易日历", rows: rows.slice(0, 1) },
+      { heading: "AI 分析", rows: rows.slice(6) },
+      { heading: "关于 TradeNote", rows: [
+        link("建议反馈", "GitHub Issues", repo + "/issues"),
+        link("赞助与支持", "查看收款码", repo + "/blob/main/src/assets/community/support.png"),
+        link("作者 GitHub", "北漠海", "https://github.com/beimohai"),
+        link("作者 B 站", "北漠海", "https://space.bilibili.com/1065768987"),
+        { ...link("版本 " + this.plugin.manifest?.version, "更新记录", repo + "/releases"), desc: "更新日期 2026-12-01 · MIT License" },
+      ] },
+    ];
+  }
+
+  getSettingDefinitions(): import("obsidian").SettingDefinitionItem[] {
+    return this.sections().map(({ heading, rows }) => ({ type: "group", heading, cls: "tradenote-settings-group", items: rows }));
+  }
+
   display(): void { this.renderLegacySettings(); }
 
   private renderLegacySettings(): void {
     this.containerEl.empty();
-    new Setting(this.containerEl).setName("复盘记录").setHeading();
-    for (const definition of this.getSettingDefinitions()) {
-      definition.render(new Setting(this.containerEl).setName(definition.name).setDesc(definition.desc));
+    this.containerEl.addClass?.("tradenote-settings");
+    for (const { heading, rows } of this.sections()) {
+      new Setting(this.containerEl).setName(heading).setHeading();
+      for (const row of rows) row.render(new Setting(this.containerEl).setName(row.name).setDesc(row.desc));
     }
   }
 
@@ -467,7 +493,8 @@ class StockReviewDashboardView extends ItemView {
   private async openCalendarDate(date: string): Promise<void> {
     try {
       const existed = this.plugin.hasDailyReview(date);
-      await this.plugin.openDaily(date);
+      if (date === this.plugin.reviewDateFor(dateString())) await this.plugin.openTodaySplit(this.leaf);
+      else await this.plugin.openDaily(date);
       new Notice(existed ? `已打开 ${date} 的复盘` : `已创建并打开 ${date} 的复盘`);
     } catch (error) {
       console.error(`Failed to open calendar review for ${date}`, error);
@@ -508,6 +535,7 @@ class StockReviewDashboardView extends ItemView {
 }
 
 export default class StockReviewPlugin extends Plugin {
+  private todayReviewLeaf?: WorkspaceLeaf;
   settings: StockReviewSettings = DEFAULT_SETTINGS;
   private refreshTimer = 0;
   private calendarCheckRunning = false;
@@ -667,6 +695,28 @@ export default class StockReviewPlugin extends Plugin {
     return current instanceof TFile ? current : this.app.vault.create(path, this.dailyTemplate(date));
   }
   async openDaily(date = dateString()): Promise<void> { await this.openFile(await this.getOrCreateDaily(date)); }
+  async openTodaySplit(dashboardLeaf: WorkspaceLeaf): Promise<void> {
+    const today = this.reviewDateFor(dateString());
+    const file = await this.getOrCreateDaily(today);
+    const previous = new Date(`${today}T12:00:00`);
+    previous.setDate(previous.getDate() - 1);
+    const previousDate = this.reviewDateFor(dateString(previous));
+    const previousFile = this.app.vault.getAbstractFileByPath(this.dailyPath(previousDate));
+    const workspace = this.app.workspace;
+    if (previousFile instanceof TFile) {
+      const existing = workspace.getLeavesOfType("markdown").find((leaf) => leaf.parent === dashboardLeaf.parent && leaf.view instanceof MarkdownView && leaf.view.file?.path === previousFile.path);
+      workspace.setActiveLeaf(dashboardLeaf, { focus: false });
+      const previousLeaf = existing ?? workspace.getLeaf("tab");
+      await previousLeaf.openFile(previousFile, { active: false });
+    }
+    const leaves: WorkspaceLeaf[] = [];
+    workspace.iterateAllLeaves((leaf) => leaves.push(leaf));
+    if (!this.todayReviewLeaf || !leaves.includes(this.todayReviewLeaf) || this.todayReviewLeaf.parent === dashboardLeaf.parent) {
+      this.todayReviewLeaf = workspace.createLeafBySplit(dashboardLeaf, "vertical", false);
+    }
+    await this.todayReviewLeaf.openFile(file);
+    await workspace.revealLeaf(this.todayReviewLeaf);
+  }
   async openDailyFocus(): Promise<void> {
     const file = await this.getOrCreateDaily();
     const text = await this.app.vault.read(file);

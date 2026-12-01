@@ -1,5 +1,8 @@
 # 复盘札记
 
+
+点击日历当前复盘日会在右侧打开当日复盘，左侧可查看已有的上一交易日复盘。设置底部提供反馈、赞助、作者主页和版本信息。
+
 ## 项目简介
 
 复盘札记（TradeNote）是一款 [Obsidian](https://obsidian.md/) 本地交易复盘插件，用普通 Markdown 笔记记录每天的市场观察、交易操作和思考。它可以轻松实现：
@@ -209,7 +212,7 @@ Annual calendar updates contact the Shanghai Stock Exchange. If you choose AI an
 
 ### Development
 
-Use Node.js 22.13 or later and pnpm 11.25.0. Run `pnpm install --frozen-lockfile`, followed by `pnpm release:files` to check types, lint, run tests, and build. Release tags use the exact numeric version in `manifest.json`, for example `0.1.4`, without a `v` prefix.
+Use Node.js 22.13 or later and pnpm 11.25.0. Run `pnpm install --frozen-lockfile`, followed by `pnpm release:files` to check types, lint, run tests, and build. Release tags use the exact numeric version in `manifest.json`, for example `0.1.5`, without a `v` prefix.
 
 ### Support and license
 
