@@ -12,7 +12,7 @@
 - **计划承接**：查看上一份复盘的明日计划，复制内容或打开原文；
 - **历史检索**：按月份、日期、正文和复盘板块查找记录，筛选已写或未写内容；
 - **图片归档**：粘贴或拖入图片，按日期保存附件并插入笔记；
-- **文字分析**：可选配置 AI，对日报或周报生成纯文字分析；
+- **文字分析**：可选配置 AI，对日报、周报或月报生成纯文字分析；
 - **交易日历**：内置 A 股休市安排，支持手动补充和年度更新。
 
 复盘笔记和图片均保存在本地，不依赖其他插件，可以直接使用 Obsidian 的编辑、搜索、链接和备份功能。基础复盘无需配置 AI；启用 AI 分析时，所选范围内的复盘文字会发送到你配置的接口。
@@ -53,7 +53,7 @@
 1. 在仪表盘选择交易日，创建或打开当天的复盘笔记；
 2. 在五个板块下记录自己的观察、操作和反思，可以直接粘贴或拖入图片；
 3. 在工作台回顾上一份复盘的明日计划，在历史资料库中搜索和筛选已有记录；
-4. 如需 AI 分析，在插件设置中填写接口地址、密钥和模型，再运行“AI 日报与周报分析”。
+4. 如需 AI 分析，在插件设置中填写接口地址、密钥和模型，再运行“AI 日、周、月复盘分析”。
 
 ### 从源码构建
 
@@ -94,11 +94,12 @@ pnpm package
 - 笔记和图片使用普通文件保存，停用插件后仍可阅读、编辑和备份；
 - 复盘根目录、日报目录和附件目录可在插件设置中调整。
 
-### 4. AI 日报与周报分析
+### 4. AI 日、周、月复盘分析
 
 - 支持兼容聊天补全格式的接口，可手动填写模型或获取模型列表，并测试连接；
-- 日报分析读取所选日期，周报分析汇总所选日期所在自然周；
-- 周报只使用截至所选日期或今天的记录，以较早者为准；
+- 日报分析读取所选日期，周报汇总所选日期所在自然周，月报汇总所选日期所在自然月；
+- 周报与月报只使用截至所选日期或今天的记录（以较早者为准），逐日对照前日明日计划与次日执行并统计重复错误；
+- 超过 90,000 字的周期笔记自动按完整日期分段提炼后汇总，支持在弹窗中随时取消分析；
 - 分析前剔除图片引用，不读取图片文件；输出为纯文字，可复制或另存为笔记，不覆盖原始日报。
 
 ### 5. A 股休市日历
@@ -184,7 +185,7 @@ TradeNote is a local-first trading journal for [Obsidian](https://obsidian.md/).
 - Five-section daily notes and carryover of the previous review’s plan.
 - Search and filter past reviews by date, month, text, section, and whether a section has been written.
 - Paste or drop images into review notes and organize attachments by date.
-- Optional text-only AI analysis for daily and weekly reviews through a compatible Chat Completions API.
+- Optional text-only AI analysis for daily, weekly, and monthly reviews through a compatible Chat Completions API (with automatic date-grouped chunking for long periods and in-modal cancellation).
 - Built-in Chinese stock-market holidays for 2024–2026, manual additions, and annual updates from the Shanghai Stock Exchange.
 
 ### Installation
@@ -212,7 +213,7 @@ Annual calendar updates contact the Shanghai Stock Exchange. If you choose AI an
 
 ### Development
 
-Use Node.js 22.13 or later and pnpm 11.25.0. Run `pnpm install --frozen-lockfile`, followed by `pnpm release:files` to check types, lint, run tests, and build. Release tags use the exact numeric version in `manifest.json`, for example `0.1.5`, without a `v` prefix.
+Use Node.js 22.13 or later and pnpm 11.25.0. Run `pnpm install --frozen-lockfile`, followed by `pnpm release:files` to check types, lint, run tests, and build. Release tags use the exact numeric version in `manifest.json`, for example `0.1.6`, without a `v` prefix.
 
 ### Support and license
 

@@ -1,9 +1,9 @@
 {
   "id": "tradenote",
   "name": "TradeNote",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "minAppVersion": "1.7.2",
-  "description": "本地优先的 Markdown 交易复盘、日历与可选 AI 日报周报分析.",
+  "description": "本地优先的 Markdown 交易复盘、日历与可选 AI 日周月复盘分析.",
   "author": "北漠海",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/beimohai"

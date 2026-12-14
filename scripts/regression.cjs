@@ -139,6 +139,9 @@ async function main() {
   const analysis = modules['./review-analysis'];
   assert.equal(analysis.reviewRange('2026-10-22', 'weekly').start, '2026-10-19');
   assert.equal(analysis.reviewRange('2026-10-22', 'weekly').end, '2026-10-25');
+  assert.equal(analysis.reviewRange('2026-10-22', 'monthly').start, '2026-10-01');
+  assert.equal(analysis.reviewRange('2026-10-22', 'monthly').end, '2026-10-31');
+  assert.equal(analysis.reviewRange('2024-02-15', 'monthly').end, '2024-02-29');
   assert.equal(analysis.reviewRange('2026-10-22', 'daily').end, '2026-10-22');
   assert.doesNotMatch(analysis.plainReviewText('内容 ![[a.png]] ![x](https://example.com/a.png) <img src="b.png">'), /a.png|b.png|https:/);
   const reviewer = new api.default(); reviewer.settings = ai.settings;
