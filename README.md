@@ -171,8 +171,6 @@ pnpm package
 
 本项目基于 [GNU AGPL-3.0 开源协议](LICENSE) 开源。
 
-_世界因开源更精彩_
-
 ---
 
 ## English overview
