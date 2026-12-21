@@ -169,7 +169,7 @@ pnpm package
 
 ## 开源协议
 
-本项目基于 [MIT 开源协议](LICENSE) 开源。
+本项目基于 [GNU AGPL-3.0 开源协议](LICENSE) 开源。
 
 _世界因开源更精彩_
 
@@ -219,4 +219,4 @@ Use Node.js 22.13 or later and pnpm 11.25.0. Run `pnpm install --frozen-lockfile
 
 Report problems through [GitHub issues](https://github.com/beimohai/TradeNote-Obsidian/issues), contact [北漠海 on Bilibili](https://space.bilibili.com/1065768987), or join QQ group **588526922**. Optional donations are welcome through the WeChat Pay and Alipay codes in the Chinese support section above. Donations are not required to use any feature.
 
-TradeNote is released under the [MIT License](LICENSE). It helps record and review trading decisions and does not provide investment advice.
+TradeNote is released under the [GNU AGPL-3.0 License](LICENSE). It helps record and review trading decisions and does not provide investment advice.
